@@ -302,7 +302,8 @@ def process_a_unit(
     waveform_baseline_noise,
     save_directory,
     save_multiple_raw,
-    template_peak_channel=None
+    template_peak_channel=None,
+    
 ):
     """
     Reads in data from a unit, and processes the data.
@@ -787,8 +788,8 @@ def extract_raw_waveforms(
                 print("DEBUG_EXIT_AFTER_PLOT is True, exiting early...")
                 return None, None, None, None
 
-        all_waveforms = Parallel(n_jobs=-1, verbose=0, mmap_mode="r", max_nbytes=None)(
-            delayed(process_a_unit)(
+        all_waveforms = [
+            process_a_unit(
                 raw_data,
                 spike_width,
                 half_width,
@@ -805,8 +806,7 @@ def extract_raw_waveforms(
                 template_peak_channels[cid] if template_peak_channels is not None and cid < len(template_peak_channels) else None,
             )
             for i, cid in enumerate(tqdm(unique_clusters, desc="Extracting raw waveforms", disable = True))
-        )
-
+        ]
         (raw_waveforms,
          raw_waveforms_full,
          raw_waveforms_peak_channel,
