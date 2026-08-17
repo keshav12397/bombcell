@@ -1177,12 +1177,17 @@ def get_all_quality_metrics(
     return quality_metrics, runtimes
 
 def makeChunkIdxes(raw_data_file,ephys_sample_rate,nChannels,chunkSizeSec):
-
     fileSizeBytes = Path(raw_data_file).stat().st_size
     nFileSamp = fileSizeBytes//(2*nChannels)
-    chunkSamp = int(ephys_sample_rate * chunkSizeSec)
-    chunkStarts = np.arange(0, nFileSamp, chunkSamp, dtype=np.int64)
-    chunkStops = np.minimum(chunkStarts + chunkSamp, nFileSamp)
+   
+    if chunkSizeSec > 0:
+        chunkSamp = int(ephys_sample_rate * chunkSizeSec)
+        chunkStarts = np.arange(0, nFileSamp, chunkSamp, dtype=np.int64)
+        chunkStops = np.minimum(chunkStarts + chunkSamp, nFileSamp, dtype = np.int64)
+
+    else:
+        chunkStarts = np.array([0],dtype = np.int64)
+        chunkStops = np.array([nFileSamp],dtype = np.int64)
 
     return chunkStarts,chunkStops
 
